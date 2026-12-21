@@ -10,6 +10,7 @@ function saveCart(){ try{ localStorage.setItem('soq-cart', JSON.stringify(S.cart
 const byId = id => PRODUCTS.find(p=>p.id===id) || PRODUCTS[0];
 const theme = p => THEMES[p.theme] || THEMES.green;
 const cartCount = ()=> Object.values(S.cart).reduce((a,b)=>a+b,0);
+const pl = (n,one,two,many)=> (n===1||n>=11) ? one : (n===2 ? two : many);
 const cartSum = ()=> Object.entries(S.cart).reduce((a,[id,q])=>a+byId(id).price*q,0);
 const deliveryFee = ()=> (cartSum()>=300 || cartSum()===0) ? 0 : 15;
 const discount = ()=> S.promo ? Math.round(cartSum()*S.promo.pct/100) : 0;
@@ -219,7 +220,7 @@ function productScreen(id){
       <div class="part" id="prodArt">${art(p)}</div>
       <div class="ptitle">${p.name}<br><span style="font-size:19px;opacity:.85">${p.sub}</span></div>
       <div class="chips">
-        <div class="chip"><small>السعر، ج.م</small><b>${money(p.price)}</b></div>
+        <div class="chip"><small>السعر (ج.م)</small><b>${money(p.price)}</b></div>
         <div class="chip"><small>${q?'في السلة':'متاح'}</small><b>${q||p.stock}</b></div>
       </div>
     </div>
@@ -278,7 +279,7 @@ function cartScreen(){
     </div>`;
   }).join('');
   return `<div class="screen">
-    <div class="ph"><h2>السلة</h2><span style="font-size:12px;font-weight:700;color:var(--ink-3)">${cartCount()} منتج</span></div>
+    <div class="ph"><h2>السلة</h2><span style="font-size:12px;font-weight:700;color:var(--ink-3)">${cartCount()} ${pl(cartCount(),'منتج','منتجين','منتجات')}</span></div>
     <div class="clist">${rows}</div>
     <div class="promo">
       <input id="promoIn" placeholder="كود خصم (جرّب: بيت10)">
@@ -327,7 +328,7 @@ function checkoutScreen(){
       <span class="paycard__radio"></span></button>`).join('')}</div>
     <div class="shead"><h3>ملخص الطلب</h3><button data-tab-go="cart">تعديل</button></div>
     <div class="pricecard" style="--bg1:${THEMES.green.bg1};--bg2:${THEMES.green.bg2};margin:0 16px">
-      <div class="sumrow"><span>${cartCount()} منتج</span><b>${money(cartSum())} ج.م</b></div>
+      <div class="sumrow"><span>${cartCount()} ${pl(cartCount(),'منتج','منتجين','منتجات')}</span><b>${money(cartSum())} ج.م</b></div>
       <div class="sumrow"><span>التوصيل</span><b>${deliveryFee()?money(deliveryFee())+' ج.م':'مجاني'}</b></div>
       ${discount()?`<div class="sumrow" style="color:#FFD9A0"><span>خصم</span><b>- ${money(discount())} ج.م</b></div>`:''}
       <div class="perf-line"></div>
@@ -404,7 +405,7 @@ function ordersScreen(){
       const count=o.items.reduce((a,b)=>a+b[1],0);
       return `<button class="ocard" data-track="${i}">
         <div class="ocard__top"><span class="ocard__id">${o.id}</span><span class="status ${st[1]}">${st[0]}</span></div>
-        <div class="ocard__items" style="border:0;margin-top:8px;padding:0"><span><bdi>${count} منتجات</bdi> <span class="mid">·</span> <bdi>${o.payName||'كاش'}</bdi></span>
+        <div class="ocard__items" style="border:0;margin-top:8px;padding:0"><span><bdi>${count} ${pl(count,'منتج','منتجين','منتجات')}</bdi> <span class="mid">·</span> <bdi>${o.payName||'كاش'}</bdi></span>
         <span class="ocard__total">${money(o.total)} ج.م</span></div>
       </button>`;}).join('')}</div>
     ${list.length?'':`<div class="oempty"><div class="oempty__ic">${IC.receipt}</div><div class="oempty__t">مفيش طلبات لسه</div><div class="oempty__s">أول ما تطلب، طلبك هيظهر هنا وتقدر تتبعه.</div><button class="btn btn--dark" id="ordersHome" style="width:210px;margin:20px auto 0">اختار منتجات</button></div>`}
@@ -419,9 +420,9 @@ function accountScreen(){
       <div><div class="acchead__n">محمود عزمي</div><div class="acchead__p">+20 127 431 6731</div></div>
     </div>
     <div class="accstats">
-      <div><b>${S.orders.length+1}</b><span>طلبات</span></div>
+      <div><b>${S.orders.length+1}</b><span>${pl(S.orders.length+1,'طلب','طلبين','طلبات')}</span></div>
       <div><b>480</b><span>نقطة</span></div>
-      <div><b>2</b><span>كوبونات</span></div>
+      <div><b>2</b><span>كوبونين</span></div>
     </div>
     <div class="acclist">
       <button data-goto="orders"><span class="acclist__ic">${IC.receipt}</span>طلباتي${IC.chev}</button>
