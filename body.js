@@ -1,7 +1,7 @@
 /* ---------- state ---------- */
 const S = {
   tab:'home', screen:'home', productId:'p1', cat:'all', q:'',
-  cart:{}, addrs:[{label:'البيت', text:'١٢ شارع سعد زغلول، سموحة، الإسكندرية', note:'الدور الثالث'}],
+  cart:{}, addrs:[{label:'البيت', text:'12 شارع سعد زغلول، سموحة، الإسكندرية', note:'الدور الثالث'}],
   addrSel:0, pay:'cash', slot:'asap', promo:null, order:null, orders:[], loadingHome:true,
 };
 try{ const saved = JSON.parse(localStorage.getItem('soq-cart')||'null'); if(saved) S.cart = saved; }catch(e){}
@@ -34,9 +34,9 @@ const CATIC = {
   cleaning:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8l1 11H7z"/><path d="M10 9V5h4v4"/><path d="M12 13v4"/></svg>`,
 };
 const OFFERS = [
-  {id:'o1', pid:'p1', title:'سناكس الأسبوع', line:'خصم ٢٠٪ على كل السناكس', pct:20, theme:'green'},
+  {id:'o1', pid:'p1', title:'سناكس الأسبوع', line:'خصم 20٪ على كل السناكس', pct:20, theme:'green'},
   {id:'o2', pid:'p3', title:'باكدج الفطار', line:'لبن + جبنة + عيش', pct:15, theme:'navy'},
-  {id:'o3', pid:'p15', title:'خضار طازة', line:'٢ كيلو بسعر ١', pct:30, theme:'amber'},
+  {id:'o3', pid:'p15', title:'خضار طازة', line:'2 كيلو بسعر 1', pct:30, theme:'amber'},
 ];
 
 /* ---------- shell ---------- */
@@ -59,7 +59,7 @@ function mount(){
 }
 const TAB_SCREENS = ['home','cats','cart','account'];
 function tabActive(){
-  const show = TAB_SCREENS.includes(S.screen) || S.screen==='product';
+  const show = TAB_SCREENS.includes(S.screen) || S.screen==='product' || S.screen==='orders';
   $('#tabbar').style.display = show ? 'flex' : 'none';
   let t = S.screen;
   if(S.screen==='product') t = TAB_SCREENS.includes(S.prevScreen) ? S.prevScreen : 'home';
@@ -151,7 +151,7 @@ function homeScreen(){
       </div>
     </div>
     <div class="quick">
-      <div class="dashcard">${IC.truck}<span class="dc-txt"><bdi>التوصيل في ٣٠ دقيقة</bdi><bdi>مجاني فوق ٣٠٠ ج.م</bdi></span></div>
+      <div class="dashcard">${IC.truck}<span class="dc-txt"><bdi>التوصيل في 30 دقيقة</bdi><bdi>مجاني فوق 300 ج.م</bdi></span></div>
       <div class="actions">
         <button class="btn btn--dark" data-tab-go="cats">${IC.box} الأقسام</button>
         <button class="btn btn--light" id="btnOffers">${IC.gift} العروض</button>
@@ -225,7 +225,7 @@ function productScreen(id){
     </div>
     <div class="pdesc">${DESC[p.cat]||''}</div>
     <div class="pinfo">
-      <span>${IC.truck} توصيل ٣٠ دقيقة</span><span>${IC.check} ${p.stock} متاح</span>
+      <span>${IC.truck} توصيل 30 دقيقة</span><span>${IC.check} ${p.stock} متاح</span>
     </div>
     <div class="shead" style="color:#fff"><h3 style="color:#fff">بيتضاف معاه</h3></div>
     <div class="relrow">${rel.map(x=>{const xt=theme(x); return `<button class="relcard" data-open="${x.id}">
@@ -317,7 +317,7 @@ function checkoutScreen(){
     </div>
     <div class="shead"><h3>وقت التوصيل</h3></div>
     <div class="slots">
-      ${[['asap','<bdi>في أقرب وقت</bdi> <span class="mid">·</span> <bdi>٣٠ دقيقة</bdi>'],['1h','خلال ساعة'],['evening','النهاردة ٦–٨ م']].map(([k,l])=>
+      ${[['asap','<bdi>في أقرب وقت</bdi> <span class="mid">·</span> <bdi>30 دقيقة</bdi>'],['1h','خلال ساعة'],['evening','النهاردة 6–8 م']].map(([k,l])=>
         `<button class="slotbtn ${S.slot===k?'on':''}" data-slot="${k}">${l}</button>`).join('')}
     </div>
     <div class="shead"><h3>طريقة الدفع</h3></div>
@@ -346,7 +346,7 @@ function confirmScreen(){
     <div class="confirmscreen__in">
       <div class="bigcheck">${IC.check}</div>
       <h2>تم استلام طلبك</h2>
-      <p>طلبك رقم <b><bdi dir="ltr">${o.id}</bdi></b> اتأكد، والسواق هيوصل في <b>٣٠ دقيقة</b>.</p>
+      <p>طلبك رقم <b><bdi dir="ltr">${o.id}</bdi></b> اتأكد، والسواق هيوصل في <b>30 دقيقة</b>.</p>
       <div class="confirmcard">
         <div class="sumrow"><span>الإجمالي</span><b>${money(o.total)} ج.م</b></div>
         <div class="sumrow"><span>الدفع</span><b>${o.payName}</b></div>
@@ -361,7 +361,7 @@ function confirmScreen(){
 /* ---------- tracking ---------- */
 function trackScreen(){
   const o = S.order || S.orders[0];
-  const steps = [['اتعمل الطلب','٩:٤١ م'],['الفرع بيجهز','٩:٤٦ م'],['مع السواق','١٠:٠٢ م'],['اتسلّم','—']];
+  const steps = [['اتعمل الطلب','9:41 م'],['الفرع بيجهز','9:46 م'],['مع السواق','10:02 م'],['اتسلّم','—']];
   const idx = o.step||2;
   const items = o.items.map(([id,q])=>{ const p=byId(id), t=theme(p);
     return `<div class="orderline"><span class="orderline__art" style="--th1:${t.soft}">${art(p)}</span>
@@ -373,7 +373,7 @@ function trackScreen(){
       <div style="font-weight:900;font-size:17px">تتبع الطلب <bdi dir="ltr">${o.id}</bdi></div><span style="width:42px"></span>
     </div>
     <div class="trackcard">
-      <div class="trackcard__eta">${IC.truck} يوصل في <b>١٢ دقيقة</b></div>
+      <div class="trackcard__eta">${IC.truck} يوصل في <b>12 دقيقة</b></div>
       <div class="trackcard__bar"><i style="width:${(idx+1)/4*100}%"></i></div>
       <div class="timeline" style="margin:16px 0 0">
         ${steps.map((s,k)=>`<div class="tl ${k<idx?'done':''} ${k===idx?'now':''}">
@@ -383,7 +383,7 @@ function trackScreen(){
     <div class="drivercard">
       <span class="avatar" style="background:#1E5C3E;width:44px;height:44px;font-size:15px">م</span>
       <div style="flex:1"><div style="font-weight:800;font-size:13.5px">مصطفى عبد الرحمن</div>
-      <div style="font-size:11.5px;color:var(--ink-3);font-weight:700"><bdi>سواق سوق البيت</bdi> <span class="mid">·</span> <bdi>عربية ١٢٣٤</bdi></div></div>
+      <div style="font-size:11.5px;color:var(--ink-3);font-weight:700"><bdi>سواق سوق البيت</bdi> <span class="mid">·</span> <bdi>عربية 1234</bdi></div></div>
       <button class="callbtn">اتصل</button>
     </div>
     <div class="shead"><h3>الطلب</h3></div>
@@ -407,6 +407,7 @@ function ordersScreen(){
         <div class="ocard__items" style="border:0;margin-top:8px;padding:0"><span><bdi>${count} منتجات</bdi> <span class="mid">·</span> <bdi>${o.payName||'كاش'}</bdi></span>
         <span class="ocard__total">${money(o.total)} ج.م</span></div>
       </button>`;}).join('')}</div>
+    ${list.length?'':`<div class="oempty"><div class="oempty__ic">${IC.receipt}</div><div class="oempty__t">مفيش طلبات لسه</div><div class="oempty__s">أول ما تطلب، طلبك هيظهر هنا وتقدر تتبعه.</div><button class="btn btn--dark" id="ordersHome" style="width:210px;margin:20px auto 0">اختار منتجات</button></div>`}
   </div>`;
 }
 
@@ -419,8 +420,8 @@ function accountScreen(){
     </div>
     <div class="accstats">
       <div><b>${S.orders.length+1}</b><span>طلبات</span></div>
-      <div><b>٤٨٠</b><span>نقطة</span></div>
-      <div><b>٢</b><span>كوبونات</span></div>
+      <div><b>480</b><span>نقطة</span></div>
+      <div><b>2</b><span>كوبونات</span></div>
     </div>
     <div class="acclist">
       <button data-goto="orders"><span class="acclist__ic">${IC.receipt}</span>طلباتي${IC.chev}</button>
@@ -473,8 +474,8 @@ function closeSheet(instant){
 }
 function notifsSheet(){
   const rows = [
-    ['bag','#1E5C3E','طلبك #1042 مع السواق، يوصل في ١٢ دقيقة','من دقيقتين'],
-    ['gift','#8C5A12','كوبون جديد: خصم ١٠٪ على أول طلب','من ساعة'],
+    ['bag','#1E5C3E','طلبك #1042 مع السواق، يوصل في 12 دقيقة','من دقيقتين'],
+    ['gift','#8C5A12','كوبون جديد: خصم 10٪ على أول طلب','من ساعة'],
     ['box','#1E3A63','وصل حديثاً: خضار وفاكهة النهاردة','من ساعتين'],
   ].map(([ic,c,t,time])=>`<div class="notif"><span class="notif__ic" style="background:${c}">${IC[ic]||IC.bell}</span>
     <div><p>${t}</p><time>${time}</time></div></div>`).join('');
@@ -491,7 +492,7 @@ function addrSheet(){
     const a = e.target.closest('[data-addr]');
     if(a){ S.addrSel = +a.dataset.addr; closeSheet(); render(); return; }
     if(e.target.closest('#addAddr')){
-      S.addrs.push({label:'عنوان '+(S.addrs.length+1), text:'٤٥ شارع النصر، سيدي جابر، الإسكندرية', note:'الدور الأول'});
+      S.addrs.push({label:'عنوان '+(S.addrs.length+1), text:'45 شارع النصر، سيدي جابر، الإسكندرية', note:'الدور الأول'});
       S.addrSel = S.addrs.length-1; closeSheet(); render(); toast('تمت إضافة العنوان');
     }
   });
@@ -634,7 +635,7 @@ function onViewClick(e){
 
   if(t.closest('#promoBtn')){
     const v = ($('#promoIn').value||'').trim();
-    if(v==='بيت10' || v.toLowerCase()==='beit10'){ S.promo={code:'بيت10',pct:10}; render(); toast('الكود اتطبق: خصم ١٠٪'); }
+    if(v==='بيت10' || v.toLowerCase()==='beit10'){ S.promo={code:'بيت10',pct:10}; render(); toast('الكود اتطبق: خصم 10٪'); }
     else toast('الكود مش صحيح');
     return;
   }
@@ -653,6 +654,7 @@ function onViewClick(e){
   }
   if(t.closest('#toTrack')){ push('track'); return; }
   if(t.closest('#toHome')){ S.screen='home'; render({enter:true}); return; }
+  if(t.closest('#ordersHome')){ go('home'); return; }
   if(t.closest('#promoHelp')||t.closest('#aboutBtn')){ toast('قريباً'); return; }
 }
 function onViewInput(e){
