@@ -59,9 +59,12 @@ function mount(){
 }
 const TAB_SCREENS = ['home','cats','cart','account'];
 function tabActive(){
-  const show = TAB_SCREENS.includes(S.screen);
+  const show = TAB_SCREENS.includes(S.screen) || S.screen==='product';
   $('#tabbar').style.display = show ? 'flex' : 'none';
-  const t = S.screen;
+  let t = S.screen;
+  if(S.screen==='product') t = TAB_SCREENS.includes(S.prevScreen) ? S.prevScreen : 'home';
+  else if(S.screen==='checkout'||S.screen==='confirm'||S.screen==='track') t = 'cart';
+  else if(S.screen==='orders') t = 'account';
   const tabs = $$('#tabbar .tab');
   tabs.forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
   const badge = $('#tabBadge');
@@ -69,10 +72,13 @@ function tabActive(){
   const on = tabs.find(b=>b.dataset.tab===t);
   const pill = $('#tabpill');
   if(!on){ pill.style.opacity = 0; return; }
-  pill.style.opacity = 1;
   const bar = $('#tabbar').getBoundingClientRect(), r = on.getBoundingClientRect();
-  pill.style.width = r.width+'px';
-  pill.style.left = (r.left-bar.left)+'px';
+  const idx = tabs.indexOf(on);
+  let w = r.width, left = r.left-bar.left;
+  if(!w || !bar.width){ const bw = $('#tabbar').clientWidth||390; const inner = Math.max(0,bw-16); w = inner/tabs.length; left = 8 + idx*w; }
+  pill.style.opacity = 1;
+  pill.style.width = w+'px';
+  pill.style.left = left+'px';
   pill.style.right = 'auto';
 }
 function go(tab){
@@ -283,7 +289,7 @@ function cartScreen(){
       <div class="sumrow"><span>التوصيل</span><b>${deliveryFee()?money(deliveryFee())+' ج.م':'مجاني'}</b></div>
       ${discount()?`<div class="sumrow" style="color:#FFD9A0"><span>خصم ${S.promo.code}</span><b>- ${money(discount())} ج.م</b></div>`:''}
       <div class="perf-line"></div>
-      <div class="sumrow" style="font-size:20px;font-weight:900"><span>الإجمالي</span><b>${money(orderTotal())} ج.م</b></div>
+      <div class="sumrow" style="font-size:20px;font-weight:900"><span>الإجمالي</span><b>${discount()?`<span class="was">${money(cartSum()+deliveryFee())} ج.م</span> ${money(orderTotal())} ج.م`:money(orderTotal())+' ج.م'}</b></div>
       <button class="btn btn--light" id="toCheckout" style="margin-top:12px">كمّل الطلب ${IC.chev}</button>
     </div>
   </div>`;
@@ -340,7 +346,7 @@ function confirmScreen(){
     <div class="confirmscreen__in">
       <div class="bigcheck">${IC.check}</div>
       <h2>تم استلام طلبك</h2>
-      <p>طلبك رقم <b>${o.id}</b> اتأكد، والسواق هيوصل في <b>٣٠ دقيقة</b>.</p>
+      <p>طلبك رقم <b><bdi dir="ltr">${o.id}</bdi></b> اتأكد، والسواق هيوصل في <b>٣٠ دقيقة</b>.</p>
       <div class="confirmcard">
         <div class="sumrow"><span>الإجمالي</span><b>${money(o.total)} ج.م</b></div>
         <div class="sumrow"><span>الدفع</span><b>${o.payName}</b></div>
@@ -364,7 +370,7 @@ function trackScreen(){
   return `<div class="screen" style="padding-bottom:120px">
     <div class="pnav" style="padding:8px 18px 0;position:relative;z-index:5">
       <button class="circbtn" id="backBtn3" style="background:#fff;color:#0D1210;box-shadow:var(--shadow-card)">${IC.back}</button>
-      <div style="font-weight:900;font-size:17px">تتبع الطلب ${o.id}</div><span style="width:42px"></span>
+      <div style="font-weight:900;font-size:17px">تتبع الطلب <bdi dir="ltr">${o.id}</bdi></div><span style="width:42px"></span>
     </div>
     <div class="trackcard">
       <div class="trackcard__eta">${IC.truck} يوصل في <b>١٢ دقيقة</b></div>
@@ -440,7 +446,14 @@ function openSheet(html){
   closeSheet(true);
   const scrim = el('div','scrim');
   const sheet = el('div','sheet');
-  sheet.innerHTML = `<div class="sheet__handle"><i></i></div><div class="sheet__body">${html}</div>`;
+  const skel = `<div class="skel">
+      <div class="skel__row skel__row--w70"></div>
+      <div class="skel__row skel__row--w45"></div>
+      <div class="skel__block"></div>
+      <div class="skel__block skel__block--sm"></div>
+    </div>`;
+  sheet.innerHTML = `<div class="sheet__handle"><i></i></div><div class="sheet__body" id="sheetBody">${skel}</div>`;
+  if(!/skelfreeze/.test(location.search)) setTimeout(()=>{ const body=$('#sheetBody'); if(body){ body.classList.add('skel-out'); setTimeout(()=>{ body.classList.remove('skel-out'); body.innerHTML=html; body.classList.add('skel-in'); },120); } }, 620);
   app().appendChild(scrim); app().appendChild(sheet);
   requestAnimationFrame(()=>{ scrim.classList.add('on'); sheet.classList.add('on'); });
   scrim.addEventListener('click', ()=>closeSheet());
@@ -499,7 +512,7 @@ function openProduct(id, originEl){
     veil.style.transition='width .53s cubic-bezier(.4,0,.2,1),height .53s cubic-bezier(.4,0,.2,1)';
     veil.style.width = veil.style.height = (maxR*2)+'px';
   });
-  setTimeout(()=>{ S.screen='product'; S.productId=id; render(); }, 400);
+  setTimeout(()=>{ S.prevScreen=S.screen; S.screen='product'; S.productId=id; render(); }, 400);
   setTimeout(()=>{ veil.style.transition='opacity .22s'; veil.style.opacity='0'; }, 470);
   setTimeout(()=>veil.remove(), 720);
 }
@@ -666,6 +679,8 @@ function start(){
     const demo = {id:'#1043', total:orderTotal(), payName:'كاش عند الاستلام', addr:S.addrs[S.addrSel].text, step:2, status:'prep', items};
     S.orders.unshift(demo); S.order = demo;
   }
+  if(q.get('promo')) S.promo={code:'بيت10',pct:10};
+  if(q.get('instant')){ const st=document.createElement('style'); st.textContent='*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;animation-delay:0s!important}'; document.head.appendChild(st); window.requestAnimationFrame=f=>setTimeout(f,16); }
   if(q.get('sheet')==='notifs') setTimeout(notifsSheet, 300);
   if(q.get('sheet')==='addr') setTimeout(addrSheet, 300);
   render();
